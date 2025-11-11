@@ -1,0 +1,136 @@
+{
+  "schedule": [
+    {
+      "dag": "clickstream_15min",
+      "period_min": 15,
+      "offset_min": 10,
+      "offset_hhmm": "00:10",
+      "duration_min": 5,
+      "pool": "ingest",
+      "cron": null,
+      "deps": [],
+      "window": [
+        0,
+        15
+      ],
+      "sla_deadline": null
+    },
+    {
+      "dag": "daily_sales_agg",
+      "period_min": 1440,
+      "offset_min": 374,
+      "offset_hhmm": "06:14",
+      "duration_min": 45,
+      "pool": "compute",
+      "cron": "14 6 * * *",
+      "deps": [
+        "db_snapshot_daily",
+        "transform_core_hourly"
+      ],
+      "window": [
+        300,
+        420
+      ],
+      "sla_deadline": 600
+    },
+    {
+      "dag": "db_snapshot_daily",
+      "period_min": 1440,
+      "offset_min": 162,
+      "offset_hhmm": "02:42",
+      "duration_min": 60,
+      "pool": "db",
+      "cron": "42 2 * * *",
+      "deps": [],
+      "window": [
+        120,
+        240
+      ],
+      "sla_deadline": null
+    },
+    {
+      "dag": "feature_store_hourly",
+      "period_min": 60,
+      "offset_min": 39,
+      "offset_hhmm": "00:39",
+      "duration_min": 15,
+      "pool": "compute",
+      "cron": "39 * * * *",
+      "deps": [
+        "transform_core_hourly"
+      ],
+      "window": [
+        20,
+        55
+      ],
+      "sla_deadline": null
+    },
+    {
+      "dag": "ml_training_daily",
+      "period_min": 1440,
+      "offset_min": 478,
+      "offset_hhmm": "07:58",
+      "duration_min": 120,
+      "pool": "gpu",
+      "cron": "58 7 * * *",
+      "deps": [
+        "daily_sales_agg"
+      ],
+      "window": [
+        360,
+        600
+      ],
+      "sla_deadline": 720
+    },
+    {
+      "dag": "raw_ingest_hourly",
+      "period_min": 60,
+      "offset_min": 1,
+      "offset_hhmm": "00:01",
+      "duration_min": 12,
+      "pool": "ingest",
+      "cron": "1 * * * *",
+      "deps": [],
+      "window": [
+        0,
+        60
+      ],
+      "sla_deadline": null
+    },
+    {
+      "dag": "reports_daily",
+      "period_min": 1440,
+      "offset_min": 682,
+      "offset_hhmm": "11:22",
+      "duration_min": 30,
+      "pool": "compute",
+      "cron": "22 11 * * *",
+      "deps": [
+        "ml_training_daily"
+      ],
+      "window": [
+        600,
+        720
+      ],
+      "sla_deadline": 780
+    },
+    {
+      "dag": "transform_core_hourly",
+      "period_min": 60,
+      "offset_min": 18,
+      "offset_hhmm": "00:18",
+      "duration_min": 20,
+      "pool": "compute",
+      "cron": "18 * * * *",
+      "deps": [
+        "raw_ingest_hourly",
+        "clickstream_15min"
+      ],
+      "window": [
+        10,
+        50
+      ],
+      "sla_deadline": null
+    }
+  ]
+}

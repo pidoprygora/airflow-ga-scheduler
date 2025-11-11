@@ -1,0 +1,14 @@
+{
+  "dags": {
+    "hourly_raw":         { "period_min": 60,   "window": [0, 60],    "duration": 8,   "pool": "io",      "weight": 1 },
+    "transform_hourly":   { "period_min": 60,   "window": [10, 50],   "duration": 15,  "pool": "compute", "weight": 2, "deps": ["hourly_raw"] },
+    "daily_snapshot":     { "period_min": 1440, "window": [120, 240], "duration": 45,  "pool": "db",      "weight": 2 },
+    "daily_report":       { "period_min": 1440, "window": [360, 600], "duration": 20,  "pool": "compute", "weight": 3, "deps": ["transform_hourly", "daily_snapshot"], "sla_deadline": 660 }
+  },
+  "pools": {
+    "io": 2,
+    "compute": 2,
+    "db": 1
+  }
+}
+

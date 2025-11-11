@@ -1,0 +1,21 @@
+{
+  "dags": {
+    "raw_ingest_hourly":      { "period_min": 60,   "window": [0, 60],    "duration": 12,  "pool": "ingest", "weight": 1 },
+    "clickstream_15min":      { "period_min": 15,   "window": [0, 15],    "duration": 5,   "pool": "ingest", "weight": 1 },
+    "db_snapshot_daily":      { "period_min": 1440, "window": [120, 240], "duration": 60,  "pool": "db",     "weight": 2 },
+
+    "transform_core_hourly":  { "period_min": 60,   "window": [10, 50],   "duration": 20,  "pool": "compute","weight": 3, "deps": ["raw_ingest_hourly","clickstream_15min"] },
+    "feature_store_hourly":   { "period_min": 60,   "window": [20, 55],   "duration": 15,  "pool": "compute","weight": 3, "deps": ["transform_core_hourly"] },
+
+    "daily_sales_agg":        { "period_min": 1440, "window": [300, 420], "duration": 45,  "pool": "compute","weight": 4, "deps": ["db_snapshot_daily","transform_core_hourly"], "sla_deadline": 600 },
+    "ml_training_daily":      { "period_min": 1440, "window": [360, 600], "duration": 120, "pool": "gpu",    "weight": 5, "deps": ["daily_sales_agg"], "sla_deadline": 720 },
+    "reports_daily":          { "period_min": 1440, "window": [600, 720], "duration": 30,  "pool": "compute","weight": 3, "deps": ["ml_training_daily"], "sla_deadline": 780 }
+  },
+  "pools": {
+    "ingest": 3,
+    "compute": 4,
+    "db": 2,
+    "gpu": 1
+  }
+}
+
